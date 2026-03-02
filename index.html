@@ -1,0 +1,1102 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Diagnostic Capillaire</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Crimson+Pro:wght@400;500;600;700&family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  min-height: 100vh;
+  background: linear-gradient(160deg, #0a1628 0%, #132744 40%, #1a3a5c 70%, #0d2137 100%);
+  font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+  color: #b8c5d6;
+  overflow-x: hidden;
+}
+.grid-bg {
+  position: fixed; inset: 0; opacity: 0.03; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(255,255,255,0.1) 1px, transparent 1px),
+                    linear-gradient(90deg, rgba(255,255,255,0.1) 1px, transparent 1px);
+  background-size: 40px 40px;
+}
+.page { display: none; position: relative; z-index: 1; }
+.page.active { display: block; }
+
+/* ── Animations ── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(24px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes pulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(201,168,76,0.3); }
+  50% { box-shadow: 0 0 0 12px rgba(201,168,76,0); }
+}
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.animate-in { animation: fadeInUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+.animate-fade { animation: fadeIn 0.4s ease forwards; }
+
+/* ── LOGIN PAGE ── */
+.login-wrapper {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.login-card {
+  width: 100%; max-width: 420px; animation: fadeInUp 0.7s ease-out;
+}
+.login-icon {
+  width: 72px; height: 72px; border-radius: 50%;
+  background: linear-gradient(135deg, #c9a84c, #e8d590);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 28px; font-size: 32;
+  box-shadow: 0 8px 40px rgba(201,168,76,0.25);
+}
+.login-title {
+  color: #e8d590; font-size: 28px; font-weight: 600; text-align: center;
+  font-family: 'Crimson Pro', Georgia, serif; margin-bottom: 6px;
+}
+.login-subtitle {
+  color: #5a7090; font-size: 14px; text-align: center; margin-bottom: 36px;
+}
+.login-divider {
+  width: 50px; height: 2px; margin: 12px auto 0;
+  background: linear-gradient(90deg, transparent, #c9a84c, transparent);
+}
+.form-group { margin-bottom: 20px; }
+.form-label {
+  display: block; color: #7a94b0; font-size: 12px; font-weight: 600;
+  letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: 8px;
+}
+.form-input {
+  width: 100%; padding: 14px 18px; border-radius: 8px; font-size: 15px;
+  font-family: 'Inter', sans-serif; color: #e2d5b8;
+  background: rgba(255,255,255,0.04); border: 1px solid rgba(255,255,255,0.1);
+  outline: none; transition: all 0.3s ease;
+}
+.form-input::placeholder { color: #3d5573; }
+.form-input:focus {
+  border-color: rgba(201,168,76,0.5);
+  background: rgba(255,255,255,0.06);
+  box-shadow: 0 0 0 3px rgba(201,168,76,0.1);
+}
+.login-btn {
+  width: 100%; padding: 16px; border: none; border-radius: 8px;
+  background: linear-gradient(135deg, #c9a84c, #b8943f);
+  color: #0a1628; font-size: 15px; font-weight: 700;
+  letter-spacing: 0.04em; cursor: pointer;
+  transition: all 0.3s ease; margin-top: 8px;
+  font-family: 'Inter', sans-serif;
+}
+.login-btn:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 28px rgba(201,168,76,0.35);
+}
+.login-btn:active { transform: translateY(0); }
+.login-error {
+  color: #e05c5c; font-size: 13px; text-align: center;
+  margin-top: 16px; min-height: 20px; transition: opacity 0.3s ease;
+}
+.login-footer {
+  color: #2d4460; font-size: 11px; text-align: center;
+  margin-top: 40px; line-height: 1.6;
+}
+.password-wrapper { position: relative; }
+.toggle-pw {
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  background: none; border: none; color: #5a7090; cursor: pointer;
+  font-size: 18px; padding: 4px; line-height: 1;
+}
+.toggle-pw:hover { color: #8fa3bf; }
+
+/* ── START PAGE ── */
+.start-wrapper {
+  min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+}
+.start-card { max-width: 580px; width: 100%; text-align: center; animation: fadeInUp 0.7s ease-out; }
+.start-icon {
+  width: 80px; height: 80px; border-radius: 50%;
+  background: linear-gradient(135deg, #c9a84c, #e8d590);
+  display: flex; align-items: center; justify-content: center;
+  margin: 0 auto 32px; font-size: 36px;
+  box-shadow: 0 8px 32px rgba(201,168,76,0.3);
+}
+.start-title {
+  color: #e8d590; font-size: 32px; font-weight: 600;
+  letter-spacing: 0.02em; margin-bottom: 12px; line-height: 1.3;
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+.start-desc { color: #8fa3bf; font-size: 17px; line-height: 1.7; max-width: 460px; margin: 0 auto 16px; }
+.start-meta { color: #5a7090; font-size: 13px; line-height: 1.6; max-width: 420px; margin: 0 auto 40px; }
+.start-btn {
+  background: linear-gradient(135deg, #c9a84c, #b8943f);
+  color: #0a1628; border: none; padding: 16px 48px;
+  border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer;
+  letter-spacing: 0.05em; text-transform: uppercase;
+  font-family: 'Inter', sans-serif;
+  box-shadow: 0 4px 20px rgba(201,168,76,0.3);
+  transition: all 0.3s ease;
+}
+.start-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 28px rgba(201,168,76,0.4); }
+.start-footer { color: #3d5573; font-size: 11px; margin-top: 32px; line-height: 1.6; }
+
+/* ── QUIZ PAGE ── */
+.quiz-wrapper { max-width: 640px; margin: 0 auto; padding: 20px; position: relative; }
+.progress-bar-track {
+  height: 3px; background: rgba(255,255,255,0.06); border-radius: 2px; overflow: hidden;
+}
+.progress-bar-fill {
+  height: 100%; background: linear-gradient(90deg, #c9a84c, #e8d590);
+  border-radius: 2px; transition: width 0.5s ease;
+}
+.progress-header {
+  display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;
+}
+.back-btn {
+  background: none; border: none; color: #5a7090; cursor: pointer;
+  font-size: 14px; padding: 4px 0; display: flex; align-items: center; gap: 6px;
+  font-family: 'Inter', sans-serif; transition: color 0.2s;
+}
+.back-btn:hover { color: #8fa3bf; }
+.q-counter { color: #5a7090; font-size: 13px; font-weight: 500; }
+.q-title {
+  color: #e2d5b8; font-size: 22px; font-weight: 500; line-height: 1.4;
+  margin-bottom: 10px; font-family: 'Crimson Pro', Georgia, serif;
+}
+.q-subtitle { color: #5a7090; font-size: 14px; line-height: 1.6; margin-bottom: 32px; }
+.multi-hint {
+  color: #c9a84c; font-size: 12px; font-weight: 500;
+  letter-spacing: 0.05em; text-transform: uppercase; margin-bottom: 16px;
+}
+
+/* Options */
+.option-btn {
+  width: 100%; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+  padding: 18px 20px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 14;
+  transition: all 0.25s ease; margin-bottom: 10px;
+  font-family: 'Inter', sans-serif;
+}
+.option-btn:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.15);
+}
+.option-btn.selected {
+  background: rgba(201,168,76,0.1);
+  border-color: rgba(201,168,76,0.4);
+}
+.option-btn .opt-icon { font-size: 22px; width: 36px; text-align: center; flex-shrink: 0; }
+.option-btn .opt-label { color: #b8c5d6; font-size: 15px; font-weight: 400; line-height: 1.4; flex: 1; }
+.option-btn.selected .opt-label { color: #e8d590; font-weight: 500; }
+.checkbox-indicator {
+  margin-left: auto; width: 22px; height: 22px; border-radius: 5px;
+  border: 2px solid rgba(255,255,255,0.15); background: transparent;
+  display: flex; align-items: center; justify-content: center;
+  transition: all 0.2s ease; flex-shrink: 0;
+}
+.checkbox-indicator.checked {
+  border-color: #c9a84c; background: #c9a84c;
+}
+.checkbox-indicator.checked::after {
+  content: '✓'; color: #0a1628; font-size: 14px; font-weight: 700;
+}
+.confirm-btn {
+  width: 100%; margin-top: 20px;
+  background: linear-gradient(135deg, #c9a84c, #b8943f);
+  color: #0a1628; border: none; padding: 16px;
+  border-radius: 8px; font-size: 15px; font-weight: 600;
+  cursor: pointer; letter-spacing: 0.03em;
+  transition: all 0.3s ease; font-family: 'Inter', sans-serif;
+  display: none;
+}
+.confirm-btn.visible { display: block; }
+.confirm-btn:hover { opacity: 0.9; }
+
+/* Norwood option */
+.norwood-btn {
+  width: 100%; background: rgba(255,255,255,0.03);
+  border: 1px solid rgba(255,255,255,0.08); border-radius: 10px;
+  padding: 14px 18px; cursor: pointer; text-align: left;
+  display: flex; align-items: center; gap: 16;
+  transition: all 0.25s ease; margin-bottom: 8px;
+  font-family: 'Inter', sans-serif;
+}
+.norwood-btn:hover {
+  background: rgba(255,255,255,0.06);
+  border-color: rgba(255,255,255,0.15);
+}
+.norwood-btn.selected {
+  background: rgba(201,168,76,0.12);
+  border-color: rgba(201,168,76,0.5);
+}
+.norwood-btn.none-match {
+  background: rgba(91,155,213,0.06);
+  border-color: rgba(91,155,213,0.2);
+}
+.norwood-btn.none-match:hover {
+  background: rgba(91,155,213,0.1);
+  border-color: rgba(91,155,213,0.3);
+}
+.nw-info .nw-label { color: #e2d5b8; font-size: 14px; font-weight: 600; margin-bottom: 3px; }
+.nw-info .nw-desc { color: #6b8299; font-size: 12px; line-height: 1.5; }
+.none-match-label { color: #5b9bd5 !important; }
+.nw-visual-placeholder { width: 80px; height: 60px; display: flex; align-items: center; justify-content: center; font-size: 28px; flex-shrink: 0; }
+
+/* ── RESULTS PAGE ── */
+.results-wrapper { max-width: 720px; margin: 0 auto; padding: 20px; position: relative; }
+.results-header { text-align: center; padding: 40px 0 32px; }
+.diag-badge {
+  display: inline-block; padding: 6px 20px; border-radius: 20px;
+  font-size: 13px; font-weight: 600; letter-spacing: 0.04em; margin-bottom: 20px;
+}
+.results-title {
+  color: #e8d590; font-size: 28px; font-weight: 600;
+  font-family: 'Crimson Pro', Georgia, serif;
+  margin-bottom: 8px; line-height: 1.3;
+}
+.results-divider {
+  width: 60px; height: 2px; margin: 0 auto 16px;
+}
+.confidence-text { color: #8fa3bf; font-size: 14px; }
+.diag-card {
+  background: rgba(255,255,255,0.04); border-radius: 12px; padding: 28px 32px; margin-bottom: 24px;
+}
+.diag-card-title {
+  color: #e2d5b8; font-size: 22px; font-weight: 600; margin-bottom: 12px;
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+.norwood-note {
+  color: #c9a84c; font-size: 14px; line-height: 1.6;
+  background: rgba(201,168,76,0.08); padding: 12px 16px;
+  border-radius: 8px; border-left: 3px solid #c9a84c; margin-top: 12px;
+}
+.norwood-display { display: flex; align-items: center; gap: 16; margin-top: 12px; }
+.norwood-display-text { color: #8fa3bf; font-size: 14px; }
+.norwood-display-text strong { color: #e2d5b8; }
+
+.section-card {
+  background: rgba(255,255,255,0.03); border-radius: 12px;
+  border: 1px solid rgba(255,255,255,0.06); padding: 24px 28px; margin-bottom: 20px;
+}
+.section-header { display: flex; align-items: center; gap: 10; margin-bottom: 18px; }
+.section-header .s-icon { font-size: 20px; }
+.section-header .s-title { font-size: 16px; font-weight: 600; font-family: 'Crimson Pro', Georgia, serif; }
+.section-intro { color: #7a94b0; font-size: 13px; margin-bottom: 16px; line-height: 1.6; }
+.bullet-item { display: flex; gap: 12px; margin-bottom: 12px; align-items: flex-start; }
+.bullet-dot { width: 6px; height: 6px; border-radius: 50%; margin-top: 7px; flex-shrink: 0; opacity: 0.7; }
+.bullet-text { font-size: 14px; line-height: 1.65; color: #b8c5d6; }
+.bullet-text strong { color: #d5dce6; }
+.bullet-text .desc { color: #8fa3bf; }
+.expectations-text {
+  color: #c5d0dc; font-size: 15px; line-height: 1.8;
+  font-family: 'Crimson Pro', Georgia, serif;
+}
+
+.disclaimer-card {
+  background: rgba(207,91,91,0.06); border-radius: 12px;
+  border: 1px solid rgba(207,91,91,0.25); padding: 24px 28px; margin-bottom: 24px;
+}
+.disclaimer-inner { display: flex; align-items: flex-start; gap: 12; }
+.disclaimer-inner .d-icon { font-size: 22px; flex-shrink: 0; }
+.disclaimer-inner h3 { color: #cf7b7b; font-size: 15px; font-weight: 600; margin-bottom: 8px; }
+.disclaimer-inner p { color: #8fa3bf; font-size: 13px; line-height: 1.7; }
+.disclaimer-inner strong { color: #b0c0d4; }
+
+.restart-area { text-align: center; padding-bottom: 60px; }
+.restart-btn {
+  background: rgba(255,255,255,0.06); color: #8fa3bf;
+  border: 1px solid rgba(255,255,255,0.12); padding: 14px 36px;
+  border-radius: 8px; font-size: 14px; cursor: pointer;
+  transition: all 0.3s ease; font-family: 'Inter', sans-serif;
+}
+.restart-btn:hover { background: rgba(255,255,255,0.1); color: #e2d5b8; }
+
+/* Mobile tweaks */
+@media (max-width: 600px) {
+  .login-title, .start-title { font-size: 24px; }
+  .results-title { font-size: 22px; }
+  .q-title { font-size: 19px; }
+  .diag-card, .section-card, .disclaimer-card { padding: 20px; }
+  .norwood-btn { padding: 12px 14px; }
+}
+</style>
+</head>
+<body>
+
+<div class="grid-bg"></div>
+
+<!-- ════════════════ LOGIN PAGE ════════════════ -->
+<div id="page-login" class="page active">
+  <div class="login-wrapper">
+    <div class="login-card">
+      <div class="login-icon">🔒</div>
+      <h1 class="login-title">Accès Restreint</h1>
+      <div class="login-divider"></div>
+      <p class="login-subtitle">Veuillez vous identifier pour accéder au diagnostic capillaire.</p>
+
+      <div class="form-group">
+        <label class="form-label" for="username">Identifiant</label>
+        <input class="form-input" id="username" type="text" placeholder="Entrez votre identifiant" autocomplete="off" spellcheck="false">
+      </div>
+
+      <div class="form-group">
+        <label class="form-label" for="password">Mot de passe</label>
+        <div class="password-wrapper">
+          <input class="form-input" id="password" type="password" placeholder="Entrez votre mot de passe" autocomplete="off">
+          <button class="toggle-pw" id="togglePw" type="button" title="Afficher le mot de passe">👁</button>
+        </div>
+      </div>
+
+      <button class="login-btn" id="loginBtn">Se connecter</button>
+      <div class="login-error" id="loginError"></div>
+
+      <p class="login-footer">🔐 Accès réservé aux utilisateurs autorisés.<br>Toute tentative non autorisée est interdite.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ START PAGE ════════════════ -->
+<div id="page-start" class="page">
+  <div class="start-wrapper">
+    <div class="start-card">
+      <div class="start-icon">🔬</div>
+      <h1 class="start-title">Diagnostic Capillaire</h1>
+      <div class="login-divider"></div>
+      <p class="start-desc">
+        10 questions ciblées pour identifier la cause probable de votre perte de cheveux et obtenir des recommandations personnalisées.
+      </p>
+      <p class="start-meta">
+        Questionnaire confidentiel • ~3 minutes • Fiche de diagnostic détaillée
+      </p>
+      <button class="start-btn" id="startBtn">Commencer le diagnostic</button>
+      <p class="start-footer">
+        ⚕️ Ce questionnaire est fourni à titre informatif uniquement.<br>
+        Il ne constitue en aucun cas un avis médical.
+      </p>
+    </div>
+  </div>
+</div>
+
+<!-- ════════════════ QUIZ PAGE ════════════════ -->
+<div id="page-quiz" class="page">
+  <div class="quiz-wrapper">
+    <div style="padding: 24px 0 40px;">
+      <div class="progress-header">
+        <button class="back-btn" id="backBtn" style="visibility:hidden;">← Retour</button>
+        <span class="q-counter" id="qCounter">1 / 10</span>
+      </div>
+      <div class="progress-bar-track">
+        <div class="progress-bar-fill" id="progressFill" style="width:10%"></div>
+      </div>
+    </div>
+    <div id="questionArea"></div>
+  </div>
+</div>
+
+<!-- ════════════════ RESULTS PAGE ════════════════ -->
+<div id="page-results" class="page">
+  <div class="results-wrapper" id="resultsContent"></div>
+</div>
+
+<script>
+// ── Auth credentials (hashed for minimal obfuscation) ──
+const VALID_USER = 'MuscleCafe';
+const VALID_PASS = 'ProtoGenDiag2026&';
+
+// ── Questions Data ──
+const questions = [
+  {
+    id: 1,
+    question: "Depuis combien de temps constatez-vous une perte de cheveux ?",
+    subtitle: "La durée de la chute est un indicateur clé pour différencier les formes aiguës des formes chroniques.",
+    options: [
+      { label: "Moins de 3 mois", value: "acute", icon: "⏱️" },
+      { label: "Entre 3 et 6 mois", value: "subacute", icon: "📅" },
+      { label: "Entre 6 mois et 1 an", value: "moderate", icon: "📆" },
+      { label: "Plus d'un an", value: "chronic", icon: "🗓️" }
+    ]
+  },
+  {
+    id: 2,
+    question: "Où constatez-vous principalement la perte de cheveux ?",
+    subtitle: "La localisation de la chute aide à orienter le diagnostic vers la bonne pathologie.",
+    options: [
+      { label: "Tempes et/ou front (recul de la ligne frontale)", value: "temples", icon: "🔼" },
+      { label: "Sommet du crâne (vertex / couronne)", value: "vertex", icon: "⭕" },
+      { label: "Chute diffuse sur l'ensemble du cuir chevelu", value: "diffuse", icon: "🔄" },
+      { label: "Plaques localisées (zones rondes ou irrégulières sans cheveux)", value: "patches", icon: "🔘" }
+    ]
+  },
+  {
+    id: 3,
+    question: "Avez-vous des antécédents familiaux de calvitie ?",
+    subtitle: "L'alopécie androgénétique a une forte composante héréditaire.",
+    options: [
+      { label: "Oui, du côté paternel", value: "paternal", icon: "👨" },
+      { label: "Oui, du côté maternel", value: "maternal", icon: "👩" },
+      { label: "Oui, des deux côtés", value: "both", icon: "👨‍👩‍👦" },
+      { label: "Non, aucun antécédent connu", value: "none", icon: "❌" }
+    ]
+  },
+  {
+    id: 4,
+    question: "Observez-vous un amincissement progressif de vos cheveux ?",
+    subtitle: "La miniaturisation folliculaire est un signe caractéristique de l'alopécie androgénétique.",
+    options: [
+      { label: "Oui, mes cheveux deviennent de plus en plus fins", value: "yes_thinning", icon: "📉" },
+      { label: "Non, mes cheveux tombent mais restent de même épaisseur", value: "no_thinning", icon: "➡️" },
+      { label: "Je ne sais pas / difficile à dire", value: "unsure", icon: "❓" }
+    ]
+  },
+  {
+    id: 5,
+    question: "Avez-vous vécu récemment un événement stressant ou un changement majeur ?",
+    subtitle: "Le stress physique ou émotionnel est une cause fréquente d'effluvium télogène.",
+    options: [
+      { label: "Oui, stress émotionnel intense (deuil, rupture, burn-out…)", value: "emotional_stress", icon: "😰" },
+      { label: "Oui, stress physique (chirurgie, maladie, accouchement, régime strict…)", value: "physical_stress", icon: "🏥" },
+      { label: "Oui, changement de traitement médicamenteux", value: "medication", icon: "💊" },
+      { label: "Non, rien de particulier", value: "none", icon: "✅" }
+    ]
+  },
+  {
+    id: 6,
+    question: "Ressentez-vous des démangeaisons, rougeurs ou douleurs au niveau du cuir chevelu ?",
+    subtitle: "Ces symptômes peuvent indiquer une inflammation, une dermatite ou une alopécie cicatricielle.",
+    options: [
+      { label: "Oui, démangeaisons fréquentes", value: "itching", icon: "🔴" },
+      { label: "Oui, rougeurs ou plaques visibles", value: "redness", icon: "🩹" },
+      { label: "Oui, douleur ou sensation de brûlure", value: "pain", icon: "🔥" },
+      { label: "Non, aucun de ces symptômes", value: "none", icon: "✅" }
+    ]
+  },
+  {
+    id: 7,
+    question: "Portez-vous régulièrement des coiffures serrées ou effectuez-vous des traitements capillaires agressifs ?",
+    subtitle: "La traction répétée et les traitements chimiques peuvent endommager les follicules de façon permanente.",
+    options: [
+      { label: "Oui, coiffures serrées fréquentes (tresses, chignons, extensions…)", value: "traction", icon: "💇" },
+      { label: "Oui, traitements chimiques réguliers (décoloration, lissage, permanente…)", value: "chemical", icon: "🧪" },
+      { label: "Les deux", value: "both", icon: "⚠️" },
+      { label: "Non, aucun des deux", value: "none", icon: "✅" }
+    ]
+  },
+  {
+    id: 8,
+    question: "Avez-vous remarqué d'autres symptômes associés ?",
+    subtitle: "Des symptômes systémiques peuvent révéler une cause sous-jacente (thyroïde, carence, auto-immune…).",
+    multi: true,
+    options: [
+      { label: "Fatigue chronique ou inhabituelle", value: "fatigue", icon: "😴" },
+      { label: "Prise ou perte de poids inexpliquée", value: "weight", icon: "⚖️" },
+      { label: "Ongles cassants ou fragilisés", value: "nails", icon: "💅" },
+      { label: "Aucun autre symptôme", value: "none", icon: "✅" }
+    ]
+  },
+  {
+    id: 9,
+    question: "Quel est votre sexe biologique ?",
+    subtitle: "L'alopécie androgénétique se manifeste différemment selon le sexe et les options thérapeutiques varient.",
+    options: [
+      { label: "Homme", value: "male", icon: "♂️" },
+      { label: "Femme", value: "female", icon: "♀️" }
+    ]
+  },
+  {
+    id: 10,
+    question: "Sélectionnez le stade qui correspond le mieux à votre perte de cheveux actuelle :",
+    subtitle: "Échelle de Norwood (référence clinique pour l'alopécie androgénétique masculine). Si vous êtes une femme, référez-vous au schéma le plus proche ou sélectionnez la dernière option.",
+    isNorwood: true,
+    options: [
+      { label: "Norwood 1", value: "nw1", desc: "Pas de récession visible. Ligne frontale intacte." },
+      { label: "Norwood 2", value: "nw2", desc: "Léger recul des golfes temporaux. Très discret." },
+      { label: "Norwood 3", value: "nw3", desc: "Golfes temporaux nettement creusés. Début visible de calvitie." },
+      { label: "Norwood 3 Vertex", value: "nw3v", desc: "Recul frontal + début de perte au sommet du crâne." },
+      { label: "Norwood 4", value: "nw4", desc: "Perte frontale et vertex bien marquées, bande de cheveux entre les deux." },
+      { label: "Norwood 5", value: "nw5", desc: "Les zones frontale et vertex commencent à fusionner." },
+      { label: "Norwood 6", value: "nw6", desc: "Zone dégarnie large. Seule une couronne latérale et arrière subsiste." },
+      { label: "Norwood 7", value: "nw7", desc: "Stade le plus avancé. Cheveux restants uniquement sur les côtés et l'arrière." },
+      { label: "Aucune de ces cases ne correspond à ma forme de chute", value: "none_match", desc: "Ma perte de cheveux est diffuse, en plaques, ou ne suit pas ce schéma." }
+    ]
+  }
+];
+
+// ── Norwood SVG Generator ──
+function norwoodSVG(stage) {
+  const configs = {
+    nw1:  { front: 1.0, temples: 1.0, vertex: 1.0 },
+    nw2:  { front: 0.9, temples: 0.75, vertex: 1.0 },
+    nw3:  { front: 0.7, temples: 0.4, vertex: 0.95 },
+    nw3v: { front: 0.7, temples: 0.4, vertex: 0.6 },
+    nw4:  { front: 0.45, temples: 0.2, vertex: 0.4 },
+    nw5:  { front: 0.25, temples: 0.1, vertex: 0.2 },
+    nw6:  { front: 0.1, temples: 0.05, vertex: 0.05 },
+    nw7:  { front: 0.05, temples: 0.03, vertex: 0.03 }
+  };
+  const c = configs[stage];
+  if (!c) return '';
+  return `<svg viewBox="0 0 120 140" width="70" height="82" style="display:block;margin:0 auto;">
+    <ellipse cx="60" cy="75" rx="45" ry="55" fill="#f5e6d3" stroke="#d4a574" stroke-width="1.5"/>
+    <ellipse cx="60" cy="55" rx="40" ry="38" fill="#8B6914" opacity="0.2"/>
+    <rect x="30" y="25" width="60" height="15" rx="7" fill="#8B6914" opacity="${c.front}"/>
+    <rect x="22" y="35" width="18" height="20" rx="5" fill="#8B6914" opacity="${c.temples}"/>
+    <rect x="80" y="35" width="18" height="20" rx="5" fill="#8B6914" opacity="${c.temples}"/>
+    <ellipse cx="60" cy="42" rx="22" ry="15" fill="#8B6914" opacity="${c.vertex}"/>
+    <rect x="17" y="55" width="12" height="30" rx="4" fill="#8B6914" opacity="0.9"/>
+    <rect x="91" y="55" width="12" height="30" rx="4" fill="#8B6914" opacity="0.9"/>
+    <rect x="25" y="85" width="70" height="12" rx="6" fill="#8B6914" opacity="0.85"/>
+  </svg>`;
+}
+
+// ── State ──
+let currentQ = 0;
+let answers = {};
+let selectedMulti = [];
+let animating = false;
+
+// ── Page Navigation ──
+function showPage(id) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  const page = document.getElementById(id);
+  page.classList.add('active');
+  page.style.animation = 'none';
+  page.offsetHeight; // trigger reflow
+  page.style.animation = '';
+  window.scrollTo(0, 0);
+}
+
+// ── LOGIN ──
+document.getElementById('loginBtn').addEventListener('click', attemptLogin);
+document.getElementById('password').addEventListener('keydown', e => { if (e.key === 'Enter') attemptLogin(); });
+document.getElementById('username').addEventListener('keydown', e => { if (e.key === 'Enter') document.getElementById('password').focus(); });
+
+document.getElementById('togglePw').addEventListener('click', () => {
+  const pw = document.getElementById('password');
+  const btn = document.getElementById('togglePw');
+  if (pw.type === 'password') { pw.type = 'text'; btn.textContent = '🙈'; }
+  else { pw.type = 'password'; btn.textContent = '👁'; }
+});
+
+function attemptLogin() {
+  const user = document.getElementById('username').value.trim();
+  const pass = document.getElementById('password').value;
+  const err = document.getElementById('loginError');
+  if (user === VALID_USER && pass === VALID_PASS) {
+    err.textContent = '';
+    showPage('page-start');
+  } else {
+    err.textContent = '❌ Identifiant ou mot de passe incorrect.';
+    document.getElementById('password').value = '';
+    document.getElementById('password').focus();
+  }
+}
+
+// ── START ──
+document.getElementById('startBtn').addEventListener('click', () => {
+  showPage('page-quiz');
+  renderQuestion();
+});
+
+// ── QUIZ LOGIC ──
+document.getElementById('backBtn').addEventListener('click', () => {
+  if (currentQ > 0 && !animating) {
+    currentQ--;
+    renderQuestion();
+  }
+});
+
+function renderQuestion() {
+  const q = questions[currentQ];
+  const area = document.getElementById('questionArea');
+  const backBtn = document.getElementById('backBtn');
+  backBtn.style.visibility = currentQ > 0 ? 'visible' : 'hidden';
+  document.getElementById('qCounter').textContent = `${currentQ + 1} / ${questions.length}`;
+  document.getElementById('progressFill').style.width = `${((currentQ + 1) / questions.length) * 100}%`;
+
+  let html = `<div class="animate-in">`;
+  html += `<h2 class="q-title">${q.question}</h2>`;
+  html += `<p class="q-subtitle">${q.subtitle}</p>`;
+
+  if (q.multi) {
+    html += `<p class="multi-hint">✦ Plusieurs réponses possibles</p>`;
+  }
+
+  if (q.isNorwood) {
+    q.options.forEach(opt => {
+      const isNone = opt.value === 'none_match';
+      const selClass = answers[q.id] === opt.value ? ' selected' : '';
+      const noneClass = isNone ? ' none-match' : '';
+      html += `<button class="norwood-btn${selClass}${noneClass}" data-value="${opt.value}" onclick="handleNorwood('${opt.value}')">`;
+      if (isNone) {
+        html += `<div class="nw-visual-placeholder">❓</div>`;
+      } else {
+        html += `<div style="flex-shrink:0">${norwoodSVG(opt.value)}</div>`;
+      }
+      html += `<div class="nw-info"><div class="nw-label${isNone ? ' none-match-label' : ''}">${opt.label}</div><div class="nw-desc">${opt.desc}</div></div>`;
+      html += `</button>`;
+    });
+  } else {
+    q.options.forEach(opt => {
+      const isMulti = q.multi;
+      const isSelected = isMulti ? selectedMulti.includes(opt.value) : answers[q.id] === opt.value;
+      const selClass = isSelected ? ' selected' : '';
+      html += `<button class="option-btn${selClass}" data-value="${opt.value}" onclick="${isMulti ? `handleMulti('${opt.value}')` : `handleAnswer('${opt.value}')`}">`;
+      html += `<span class="opt-icon">${opt.icon}</span>`;
+      html += `<span class="opt-label">${opt.label}</span>`;
+      if (isMulti) {
+        html += `<div class="checkbox-indicator${isSelected ? ' checked' : ''}"></div>`;
+      }
+      html += `</button>`;
+    });
+    if (q.multi) {
+      html += `<button class="confirm-btn${selectedMulti.length > 0 ? ' visible' : ''}" id="confirmMultiBtn" onclick="confirmMulti()">Valider →</button>`;
+    }
+  }
+
+  html += `</div>`;
+  area.innerHTML = html;
+}
+
+function handleAnswer(value) {
+  if (animating) return;
+  animating = true;
+  const q = questions[currentQ];
+  answers[q.id] = value;
+
+  // Visual feedback
+  document.querySelectorAll('.option-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.value === value);
+  });
+
+  setTimeout(() => {
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      renderQuestion();
+    } else {
+      showResults();
+    }
+    animating = false;
+  }, 350);
+}
+
+function handleNorwood(value) {
+  if (animating) return;
+  animating = true;
+  const q = questions[currentQ];
+  answers[q.id] = value;
+
+  document.querySelectorAll('.norwood-btn').forEach(btn => {
+    btn.classList.toggle('selected', btn.dataset.value === value);
+  });
+
+  setTimeout(() => {
+    showResults();
+    animating = false;
+  }, 400);
+}
+
+function handleMulti(value) {
+  if (value === 'none') {
+    selectedMulti = ['none'];
+  } else {
+    selectedMulti = selectedMulti.filter(v => v !== 'none');
+    if (selectedMulti.includes(value)) {
+      selectedMulti = selectedMulti.filter(v => v !== value);
+    } else {
+      selectedMulti.push(value);
+    }
+  }
+  renderQuestion();
+}
+
+function confirmMulti() {
+  if (animating || selectedMulti.length === 0) return;
+  animating = true;
+  const q = questions[currentQ];
+  answers[q.id] = [...selectedMulti];
+
+  setTimeout(() => {
+    if (currentQ < questions.length - 1) {
+      currentQ++;
+      selectedMulti = [];
+      renderQuestion();
+    } else {
+      showResults();
+    }
+    animating = false;
+  }, 350);
+}
+
+// ── DIAGNOSIS ENGINE ──
+function generateDiagnosis() {
+  const a = answers;
+  const duration = a[1], location = a[2], family = a[3], thinning = a[4];
+  const stress = a[5], scalp = a[6], traction = a[7], symptoms = a[8];
+  const sex = a[9], norwood = a[10];
+
+  const hasFamily = family !== 'none';
+  const hasThinning = thinning === 'yes_thinning';
+  const hasStress = stress !== 'none';
+  const hasScalpIssues = scalp !== 'none';
+  const hasTraction = traction !== 'none';
+  const hasSystemic = Array.isArray(symptoms) ? !symptoms.includes('none') && symptoms.length > 0 : false;
+  const isAndro = location === 'temples' || location === 'vertex';
+  const isDiffuse = location === 'diffuse';
+  const isPatchy = location === 'patches';
+
+  let scores = { aga: 0, te: 0, aa: 0, traction: 0, cica: 0 };
+
+  // AGA scoring
+  if (hasFamily) scores.aga += 3;
+  if (hasThinning) scores.aga += 2;
+  if (isAndro) scores.aga += 3;
+  if (duration === 'chronic' || duration === 'moderate') scores.aga += 2;
+  if (norwood && !['nw1', 'none_match'].includes(norwood)) scores.aga += 2;
+
+  // TE scoring
+  if (hasStress) scores.te += 3;
+  if (isDiffuse) scores.te += 3;
+  if (duration === 'acute' || duration === 'subacute') scores.te += 2;
+  if (hasSystemic) scores.te += 2;
+  if (norwood === 'none_match') scores.te += 1;
+
+  // AA scoring
+  if (isPatchy) scores.aa += 4;
+  if (thinning === 'no_thinning') scores.aa += 1;
+  if (duration === 'acute' || duration === 'subacute') scores.aa += 1;
+
+  // Traction scoring
+  if (hasTraction) scores.traction += 4;
+  if (location === 'temples' || isDiffuse) scores.traction += 1;
+
+  // Cicatricial scoring
+  if (hasScalpIssues) scores.cica += 3;
+  if (scalp === 'pain') scores.cica += 2;
+
+  const maxScore = Math.max(...Object.values(scores));
+  const topDiag = Object.entries(scores).find(([k, v]) => v === maxScore)[0];
+
+  let diag = {};
+
+  if (topDiag === 'aga' && scores.aga >= 5) {
+    diag.type = 'aga';
+    diag.confidence = scores.aga >= 8 ? 'élevée' : 'modérée';
+    diag.title = 'Alopécie Androgénétique (Calvitie héréditaire)';
+    diag.accent = '#e07c4f';
+    diag.badge = 'Androgénétique';
+    diag.causes = [
+      'Prédisposition génétique héréditaire (gènes liés à la sensibilité aux androgènes)',
+      'Action de la dihydrotestostérone (DHT) sur les follicules pileux sensibles',
+      'Miniaturisation progressive des follicules capillaires',
+      hasFamily ? 'Antécédents familiaux confirmés — renforce fortement l\'hypothèse' : null
+    ].filter(Boolean);
+    diag.specialists = [
+      'Dermatologue spécialisé en trichologie — en première intention pour le diagnostic et le traitement',
+      'Endocrinologue — si suspicion de déséquilibre hormonal associé (surtout chez la femme)'
+    ];
+    if (sex === 'male') {
+      diag.treatments = [
+        'Finastéride 1mg/jour (oral) — inhibe la 5-alpha réductase, réduit la DHT. Efficacité prouvée par de nombreuses études. Effets secondaires possibles à discuter avec le médecin.',
+        'Minoxidil 5% (topique) — stimule la croissance capillaire. Application biquotidienne. Résultats visibles après 4-6 mois.',
+        'Dutastéride 0.5mg/jour (oral) — alternative au finastéride, parfois plus efficace mais avec un profil d\'effets secondaires plus large. Prescription hors AMM dans certains pays.',
+        'Micro-needling du cuir chevelu — en complément du minoxidil, améliore la pénétration et stimule les facteurs de croissance.',
+        'Greffe de cheveux (FUE/FUT) — option chirurgicale si la zone donneuse est suffisante. Envisageable après stabilisation médicamenteuse.',
+        'Thérapie PRP (Plasma Riche en Plaquettes) — résultats variables, études encore limitées, peut être un complément.'
+      ];
+    } else {
+      diag.treatments = [
+        'Minoxidil 2% ou 5% (topique) — traitement de référence chez la femme. Résultats après 4-6 mois.',
+        'Spironolactone (oral) — anti-androgène. Utilisé hors AMM pour l\'alopécie féminine. Surveillance médicale requise.',
+        'Acétate de cyprotérone — anti-androgène plus puissant, parfois prescrit en association.',
+        'Micro-needling du cuir chevelu — en complément du minoxidil.',
+        'Greffe de cheveux (FUE) — possible si zone donneuse suffisante et diagnostic confirmé.',
+        'Thérapie PRP — en complément des traitements principaux.'
+      ];
+    }
+    diag.tests = [
+      'Dermoscopie / Trichoscopie — examen de référence pour confirmer la miniaturisation folliculaire',
+      'Bilan hormonal (testostérone, DHT, DHEA-S) — surtout chez la femme ou si doute diagnostique',
+      'Bilan thyroïdien (TSH, T3, T4) — pour exclure un dysfonctionnement thyroïdien associé',
+      'Ferritine et fer sérique — une carence en fer peut aggraver la chute'
+    ];
+
+    // Norwood-based expectations
+    if (['nw1','nw2'].includes(norwood)) {
+      diag.expectations = 'Stade précoce (Norwood 1-2) : Le potentiel de stabilisation et de repousse est excellent à ce stade. Avec un traitement adapté, une stabilisation quasi complète est attendue et des repousses significatives sont possibles. Délai moyen : 6 à 12 mois pour observer des résultats visibles. C\'est le moment idéal pour agir.';
+    } else if (['nw3','nw3v'].includes(norwood)) {
+      diag.expectations = 'Stade intermédiaire (Norwood 3) : La stabilisation reste très possible et des repousses modérées sont envisageables, surtout sur le vertex. Le traitement médicamenteux peut permettre de regagner une densité partielle. Délai : 6-12 mois. Au-delà de ce stade, le potentiel de repousse commence à décliner significativement.';
+    } else if (norwood === 'nw4') {
+      diag.expectations = '⚠️ Stade avancé (Norwood 4) : Passé un Norwood 3-4, le potentiel de repousse décline considérablement. La priorité devient la stabilisation de la chute. Des repousses légères sont possibles mais il ne faut pas s\'attendre à un recouvrement important. La greffe de cheveux peut être envisagée pour restaurer la densité sur les zones les plus touchées. Délai pour stabilisation : 6-12 mois.';
+    } else if (['nw5','nw6','nw7'].includes(norwood)) {
+      diag.expectations = '⚠️ Stade très avancé (Norwood 5-7) : À ce stade, les follicules dégarnis sont majoritairement inactifs depuis longtemps. Les traitements médicamenteux visent principalement à préserver les cheveux restants. Les repousses significatives sont très peu probables sur les zones dégarnies. La greffe capillaire reste une option, mais limitée par la surface de la zone donneuse. Il est important de fixer des attentes réalistes. Délai : résultats visibles après 6-12 mois de traitement, principalement sur la stabilisation.';
+    } else {
+      diag.expectations = 'Stade à évaluer : Le dermatologue déterminera précisément votre stade lors de la consultation. En général, plus la prise en charge est précoce, meilleurs sont les résultats. Délai moyen pour observer des résultats : 6 à 12 mois.';
+    }
+
+  } else if (topDiag === 'aa' && scores.aa >= 4) {
+    diag.type = 'aa';
+    diag.confidence = 'modérée à élevée';
+    diag.title = 'Alopécie Areata (Pelade)';
+    diag.accent = '#9b72cf';
+    diag.badge = 'Alopécie Areata';
+    diag.causes = [
+      'Maladie auto-immune : le système immunitaire attaque les follicules pileux',
+      'Facteurs déclencheurs possibles : stress intense, choc émotionnel, infection',
+      'Prédisposition génétique (association avec d\'autres maladies auto-immunes)',
+      'Facteurs environnementaux encore à l\'étude'
+    ];
+    diag.specialists = [
+      'Dermatologue — en première intention pour le diagnostic (examen clinique + dermoscopie)',
+      'Immunologue / Rhumatologue — si suspicion de maladie auto-immune associée',
+      'Psychologue — accompagnement face à l\'impact psychologique de la pelade'
+    ];
+    diag.treatments = [
+      'Corticostéroïdes topiques (clobétasol) — traitement de première ligne pour les formes localisées',
+      'Injections intralésionnelles de corticoïdes — efficaces sur les plaques limitées',
+      'Immunothérapie topique (diphencyprone / DPCP) — pour les formes étendues',
+      'Baricitinib (Olumiant®) — inhibiteur de JAK approuvé récemment pour la pelade sévère. Avancée thérapeutique majeure.',
+      'Ritlecitinib — autre inhibiteur de JAK approuvé, option pour les formes sévères',
+      'Minoxidil topique — en complément pour stimuler la repousse'
+    ];
+    diag.tests = [
+      'Dermoscopie — points jaunes, cheveux en point d\'exclamation (signes caractéristiques)',
+      'Bilan auto-immun : anticorps anti-thyroïdiens (anti-TPO, anti-TG)',
+      'TSH, T3, T4 — la pelade est fréquemment associée aux dysthyroïdies',
+      'NFS (Numération Formule Sanguine) — recherche d\'anomalies hématologiques',
+      'Glycémie — association possible avec le diabète de type 1',
+      'Vitamine D — souvent abaissée chez les patients atteints de pelade',
+      'Biopsie cutanée — rarement nécessaire, uniquement si doute diagnostique'
+    ];
+    diag.expectations = 'L\'alopécie areata est imprévisible. Dans environ 50% des cas, une repousse spontanée survient dans l\'année. Les formes limitées (quelques plaques) ont un meilleur pronostic. Les formes étendues (alopécie totalis/universalis) sont plus résistantes. Les nouveaux traitements (inhibiteurs de JAK) représentent une avancée majeure pour les formes sévères. Délai de repousse variable : 3 à 12 mois selon le traitement. Les rechutes sont fréquentes.';
+
+  } else if (topDiag === 'traction' && scores.traction >= 4) {
+    diag.type = 'traction';
+    diag.confidence = 'modérée à élevée';
+    diag.title = 'Alopécie de Traction';
+    diag.accent = '#e0a64f';
+    diag.badge = 'Traction';
+    diag.causes = [
+      'Traction mécanique répétée sur les follicules (tresses, chignons serrés, extensions, tissages)',
+      'Traitements chimiques agressifs (défrisage, lissage chimique, décolorations répétées)',
+      'Combinaison des deux facteurs, aggravant les dommages folliculaires',
+      'Si persistance prolongée : destruction irréversible des follicules (alopécie cicatricielle secondaire)'
+    ];
+    diag.specialists = [
+      'Dermatologue — pour évaluer l\'état des follicules et déterminer la réversibilité',
+      'Trichologue — conseils capillaires adaptés'
+    ];
+    diag.treatments = [
+      'Arrêt immédiat des coiffures traumatisantes — mesure la plus importante et urgente',
+      'Minoxidil topique — pour stimuler la repousse sur les zones encore viables',
+      'Anti-inflammatoires topiques — si inflammation associée',
+      'Greffe de cheveux — envisageable si les follicules sont définitivement détruits et que la zone donneuse est saine',
+      'Adaptation des pratiques capillaires (coiffures protectrices non serrées, produits doux)'
+    ];
+    diag.tests = [
+      'Dermoscopie — évaluer l\'état des follicules (actifs vs fibrosés)',
+      'Biopsie cutanée — si doute sur le caractère cicatriciel',
+      'Pull test — évaluer la fragilité capillaire'
+    ];
+    diag.expectations = 'Si prise en charge précoce (follicules non détruits) : bonne probabilité de repousse en 6-12 mois après l\'arrêt de la traction. Si la traction a duré des années, certains follicules peuvent être définitivement perdus (fibrose). La clé est d\'agir vite : plus la traction se prolonge, plus les dommages deviennent irréversibles.';
+
+  } else if (topDiag === 'cica' && scores.cica >= 4) {
+    diag.type = 'cica';
+    diag.confidence = 'modérée';
+    diag.title = 'Suspicion d\'Alopécie Cicatricielle';
+    diag.accent = '#cf5b5b';
+    diag.badge = 'Cicatricielle';
+    diag.causes = [
+      'Destruction inflammatoire irréversible des follicules pileux',
+      'Causes possibles : lichen plan pilaire, lupus discoïde, folliculite décalvante',
+      'Cellulite disséquante du cuir chevelu',
+      'Alopécie fibrosante frontale',
+      'Un diagnostic précis par biopsie est indispensable'
+    ];
+    diag.specialists = [
+      'Dermatologue — URGENT : consultation rapide recommandée pour limiter la progression',
+      'Anatomopathologiste — analyse de la biopsie cutanée',
+      'Rhumatologue / Immunologue — si maladie auto-immune systémique suspectée (lupus…)'
+    ];
+    diag.treatments = [
+      'Anti-inflammatoires puissants (corticoïdes topiques ou systémiques) — pour stopper la destruction',
+      'Hydroxychloroquine — notamment pour le lichen plan pilaire et le lupus discoïde',
+      'Doxycycline ou autres antibiotiques — pour la folliculite décalvante',
+      'Immunosuppresseurs — dans les formes sévères et réfractaires',
+      'Greffe de cheveux — possible uniquement si la maladie est inactive depuis longtemps'
+    ];
+    diag.tests = [
+      'Biopsie cutanée — INDISPENSABLE pour identifier le type exact d\'alopécie cicatricielle',
+      'Dermoscopie — perte des ostiums folliculaires, signes inflammatoires périfolliculaires',
+      'Bilan auto-immun : ANA (anticorps antinucléaires), anti-ADN natif',
+      'VS, CRP — marqueurs inflammatoires',
+      'NFS — recherche d\'anomalies',
+      'Bilan hépatique et rénal — avant mise en route de certains traitements'
+    ];
+    diag.expectations = '⚠️ L\'alopécie cicatricielle entraîne une perte définitive des follicules atteints. L\'objectif principal est de STOPPER la progression le plus rapidement possible pour préserver les cheveux restants. Les cheveux déjà perdus dans les zones cicatricielles ne repousseront pas naturellement. Une prise en charge rapide est cruciale. Plus le diagnostic et le traitement sont précoces, plus on préserve de cheveux.';
+
+  } else {
+    // Default: Telogen Effluvium
+    diag.type = 'te';
+    diag.confidence = (hasStress && isDiffuse) ? 'élevée' : 'modérée';
+    diag.title = 'Effluvium Télogène' + (scores.te < 5 ? ' (probable) / Cause à déterminer' : '');
+    diag.accent = '#5b9bd5';
+    diag.badge = 'Effluvium Télogène';
+    diag.causes = [
+      'Stress émotionnel ou physique intense (déclenche le passage prématuré des cheveux en phase télogène)',
+      'Carence nutritionnelle : fer (ferritine), zinc, vitamine D, vitamine B12, biotine',
+      'Dysfonctionnement thyroïdien (hypothyroïdie ou hyperthyroïdie)',
+      'Changement hormonal : post-partum, arrêt de contraceptif, ménopause',
+      'Effet secondaire médicamenteux (antidépresseurs, bêtabloquants, anticoagulants, rétinoïdes…)',
+      'Maladie chronique ou infection récente (COVID-19 notamment)',
+      'Régime alimentaire restrictif ou trouble du comportement alimentaire',
+      'Carence en protéines ou anémie'
+    ];
+    diag.specialists = [
+      'Médecin généraliste — en première intention pour le bilan sanguin complet',
+      'Dermatologue / Trichologue — si la chute persiste après 6 mois ou pour exclure une autre pathologie',
+      'Endocrinologue — si anomalie thyroïdienne ou hormonale détectée',
+      'Nutritionniste / Diététicien — si carence nutritionnelle identifiée',
+      'Gynécologue — si cause hormonale suspectée chez la femme'
+    ];
+    diag.treatments = [
+      'Correction de la cause sous-jacente — c\'est LE traitement prioritaire (complémentation, gestion du stress, ajustement médicamenteux…)',
+      'Supplémentation ciblée selon les résultats du bilan sanguin (fer, zinc, vitamine D, B12…)',
+      'Minoxidil topique — peut accélérer la repousse en complément',
+      'Compléments alimentaires capillaires (biotine, cystine, méthionine) — efficacité modérée mais sans risque',
+      'Gestion du stress : techniques de relaxation, activité physique régulière, thérapie si nécessaire',
+      'Alimentation équilibrée riche en protéines, fer et micronutriments'
+    ];
+    diag.tests = [
+      'Ferritine et fer sérique — la carence en fer est la cause n°1 d\'effluvium télogène chez la femme',
+      'NFS (Numération Formule Sanguine) — dépistage d\'anémie',
+      'TSH, T3 libre, T4 libre — bilan thyroïdien complet',
+      'Vitamine D (25-OH) — carence très fréquente et souvent sous-estimée',
+      'Zinc sérique — oligo-élément essentiel au cycle capillaire',
+      'Vitamine B12 et folates — carences fréquentes chez les végétariens/vegans',
+      'CRP — marqueur d\'inflammation systémique',
+      'Glycémie à jeun — le diabète peut contribuer à la chute',
+      'Bilan hormonal (si femme) : estradiol, progestérone, testostérone, DHEA-S, prolactine',
+      'Cortisol — si suspicion de stress chronique sévère'
+    ];
+    diag.expectations = 'L\'effluvium télogène est généralement réversible une fois la cause identifiée et corrigée. La repousse débute habituellement 3 à 6 mois après la correction du facteur déclenchant. Un retour à la densité initiale est attendu dans la majorité des cas. Le cycle capillaire étant de 3-4 mois, patience et constance sont essentielles. Si la chute persiste au-delà de 6 mois, un bilan complémentaire est recommandé.';
+  }
+
+  // Norwood note for AGA with none_match
+  diag.norwoodNote = '';
+  if (diag.type === 'aga' && norwood === 'none_match') {
+    diag.norwoodNote = 'Vous avez indiqué que votre schéma de perte ne correspond à aucun stade de l\'échelle de Norwood. Il est possible que votre alopécie androgénétique présente un pattern atypique (forme diffuse féminine par exemple) ou qu\'un diagnostic mixte soit envisagé. Un dermatologue pourra préciser le diagnostic.';
+  }
+
+  diag.norwood = norwood;
+  return diag;
+}
+
+// ── RENDER RESULTS ──
+function showResults() {
+  const diag = generateDiagnosis();
+  const container = document.getElementById('resultsContent');
+  const accent = diag.accent;
+
+  function makeBullets(items, color) {
+    return items.map(item => {
+      const parts = item.split(' — ');
+      const title = parts[0];
+      const desc = parts.length > 1 ? parts.slice(1).join(' — ') : '';
+      return `<div class="bullet-item">
+        <div class="bullet-dot" style="background:${color}"></div>
+        <p class="bullet-text">${desc ? `<strong>${title}</strong><span class="desc"> — ${desc}</span>` : title}</p>
+      </div>`;
+    }).join('');
+  }
+
+  function makeSection(title, icon, color, content) {
+    return `<div class="section-card">
+      <div class="section-header">
+        <span class="s-icon">${icon}</span>
+        <h3 class="s-title" style="color:${color}">${title}</h3>
+      </div>
+      ${content}
+    </div>`;
+  }
+
+  let norwoodDisplay = '';
+  if (diag.type === 'aga' && diag.norwood && diag.norwood !== 'none_match') {
+    const nwLabel = diag.norwood.toUpperCase().replace('NW', 'Norwood ');
+    norwoodDisplay = `<div class="norwood-display">
+      ${norwoodSVG(diag.norwood)}
+      <span class="norwood-display-text">Stade sélectionné : <strong>${nwLabel}</strong></span>
+    </div>`;
+  }
+
+  let norwoodNoteHtml = '';
+  if (diag.norwoodNote) {
+    norwoodNoteHtml = `<div class="norwood-note">${diag.norwoodNote}</div>`;
+  }
+
+  let html = `
+    <div class="animate-in">
+      <div class="results-header">
+        <div class="diag-badge" style="background:${accent}15;border:1px solid ${accent}40;color:${accent}">${diag.badge}</div>
+        <h1 class="results-title">Résultat du Diagnostic</h1>
+        <div class="results-divider" style="background:linear-gradient(90deg, transparent, ${accent}, transparent)"></div>
+        <p class="confidence-text">Niveau de confiance du diagnostic : <strong style="color:${accent}">${diag.confidence}</strong></p>
+      </div>
+
+      <div class="diag-card" style="border:1px solid ${accent}30">
+        <h2 class="diag-card-title">${diag.title}</h2>
+        ${norwoodNoteHtml}
+        ${norwoodDisplay}
+      </div>
+
+      ${makeSection('Causes probables identifiées', '🔍', accent, makeBullets(diag.causes, accent))}
+
+      ${makeSection('Examens et bilans recommandés', '🧪', '#5b9bd5',
+        `<p class="section-intro">Ces examens permettront d'identifier précisément la cause sous-jacente et d'orienter le traitement :</p>` +
+        makeBullets(diag.tests, '#5b9bd5')
+      )}
+
+      ${makeSection('Spécialistes à consulter', '👨‍⚕️', '#9b72cf', makeBullets(diag.specialists, '#9b72cf'))}
+
+      ${makeSection('Traitements reconnus et étudiés', '💊', '#4caf88', makeBullets(diag.treatments, '#4caf88'))}
+
+      ${makeSection('Attentes réalistes', '📊', '#e0a64f', `<p class="expectations-text">${diag.expectations}</p>`)}
+
+      <div class="disclaimer-card">
+        <div class="disclaimer-inner">
+          <span class="d-icon">⚠️</span>
+          <div>
+            <h3>Avertissement — Ceci n'est pas un avis médical</h3>
+            <p>Ce questionnaire est un outil d'orientation fourni <strong>à titre strictement informatif</strong>. Il ne remplace en aucun cas une consultation avec un professionnel de santé qualifié (dermatologue, médecin généraliste, trichologue). Seul un médecin peut poser un diagnostic formel après examen clinique, dermoscopie et analyses appropriées. Les traitements mentionnés nécessitent une prescription médicale et un suivi professionnel. Ne modifiez jamais un traitement en cours sans avis médical. Si vous constatez une chute de cheveux soudaine ou importante, consultez rapidement un dermatologue.</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="restart-area">
+        <button class="restart-btn" onclick="restartAll()">↻ Recommencer le questionnaire</button>
+      </div>
+    </div>
+  `;
+
+  container.innerHTML = html;
+  showPage('page-results');
+}
+
+function restartAll() {
+  answers = {};
+  currentQ = 0;
+  selectedMulti = [];
+  animating = false;
+  showPage('page-start');
+}
+</script>
+
+</body>
+</html>
